@@ -9,12 +9,34 @@ body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f5f2ec;color:#1
 .wrap{max-width:720px;margin:0 auto;padding:28px 18px 60px}
 h1{font-size:30px;margin:0 0 4px}
 .sub{color:#666;margin:0 0 22px}
-.card{display:block;background:#fff;border-radius:12px;padding:16px 18px;margin:0 0 12px;text-decoration:none;color:#141210;border:1px solid #e6e1d8}
+.item{position:relative;margin:0 0 12px}
+.card{display:block;background:#fff;border-radius:12px;padding:16px 18px;text-decoration:none;color:#141210;border:1px solid #e6e1d8}
 .card strong{display:block;font-size:18px}
 .card span{color:#666;font-size:14px}
+.del{display:none;position:absolute;top:50%;right:12px;transform:translateY(-50%);background:#fff;border:1px solid #e6e1d8;border-radius:8px;font-size:20px;padding:6px 10px;cursor:pointer}
+.del:hover{background:#ffe9e0;border-color:#FF5A1F}
+.aviso{display:none;background:#141210;color:#fff;border-radius:10px;padding:10px 14px;margin:0 0 16px;font-size:14px}
+.aviso a{color:#C8FF1F}
+.admin .del,.admin .aviso{display:block}
+.admin .card{padding-right:70px}
 </style></head><body><div class="wrap">
+<div class="aviso">Modo gestión: pulsa 🗑 para quitar una oferta de la web. <a href="?salir">Salir del modo gestión</a></div>
 <h1>Trabaja con nosotros</h1>
 <p class="sub">Obras integrales Canatub S.L · Ofertas abiertas</p>
-<a class="card" href="https://canatub-empleo.github.io/ofertas/4137-obrero-a-construccion-el-carmel-barcelona.html"><strong>Obrero/a de construcción</strong><span>El Carmel, Barcelona · Publicada el 22/12/2026</span></a>
-<a class="card" href="https://canatub-empleo.github.io/ofertas/4135-tubero-a-saneamiento-manresa-coche-empresa.html"><strong>Tubero/a de saneamiento</strong><span>Zona de Manresa y alrededores · Publicada el 21/12/2026</span></a>
-</div></body></html>
+<div class="item"><a class="card" href="https://canatub-empleo.github.io/ofertas/4137-obrero-a-construccion-el-carmel-barcelona.html"><strong>Obrero/a de construcción</strong><span>El Carmel, Barcelona · Publicada el 22/12/2026</span></a><button class="del" type="button" data-id="4137" data-t="Obrero/a de construcción" title="Eliminar oferta" aria-label="Eliminar oferta">🗑</button></div>
+<div class="item"><a class="card" href="https://canatub-empleo.github.io/ofertas/4135-tubero-a-saneamiento-manresa-coche-empresa.html"><strong>Tubero/a de saneamiento</strong><span>Zona de Manresa y alrededores · Publicada el 21/12/2026</span></a><button class="del" type="button" data-id="4135" data-t="Tubero/a de saneamiento" title="Eliminar oferta" aria-label="Eliminar oferta">🗑</button></div>
+</div>
+<script>
+(function(){
+var B="https://n8n.nextlogia.cloud/webhook/canatub-borrar-oferta";
+var p=new URLSearchParams(location.search);
+if(p.has('salir')){localStorage.removeItem('canatub_clave');history.replaceState(null,'',location.pathname);}
+if(p.get('clave')){localStorage.setItem('canatub_clave',p.get('clave'));history.replaceState(null,'',location.pathname);}
+var k=localStorage.getItem('canatub_clave');
+if(!k)return;
+document.body.classList.add('admin');
+var bs=document.querySelectorAll('.del');
+for(var i=0;i<bs.length;i++){bs[i].addEventListener('click',function(){var b=this;if(confirm('¿Eliminar la oferta "'+b.getAttribute('data-t')+'"? Dejará de salir en la web.')){location.href=B+'?oferta='+encodeURIComponent(b.getAttribute('data-id'))+'&clave='+encodeURIComponent(k);}});}
+})();
+</script>
+</body></html>
