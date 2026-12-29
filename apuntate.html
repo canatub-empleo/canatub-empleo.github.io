@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Apúntate - Obras Integrales Canatub</title>
+<meta name="robots" content="noindex">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f5f2ec;color:#141210;line-height:1.5}
+.wrap{max-width:620px;margin:0 auto;padding:24px 18px 60px}
+.eyebrow{color:#666;font-size:14px;margin:0}
+h1{font-size:26px;margin:6px 0 8px}
+.chip{display:inline-block;background:#fff;border:1px solid #ddd;border-radius:999px;padding:3px 12px;margin:0 6px 6px 0;font-size:14px}
+.ver{font-size:14px;color:#555}
+.aviso{background:#fff4e5;border-radius:10px;padding:10px 14px;margin:12px 0;font-size:14px;display:none}
+form,.ok{background:#fff;border-radius:14px;padding:20px;margin-top:18px}
+label{display:block;font-weight:bold;margin:16px 0 6px;font-size:15px}
+label:first-child{margin-top:0}
+.opt{font-weight:normal;color:#888}
+input[type=text],input[type=tel],input[type=email],select,textarea{width:100%;padding:12px;border:1px solid #cfcac1;border-radius:8px;font-size:16px;font-family:inherit;background:#fff}
+textarea{min-height:90px}
+.radios label{display:inline-block;font-weight:normal;margin:0 18px 0 0}
+.priv{display:flex;gap:10px;align-items:flex-start;font-weight:normal;font-size:14px;margin-top:18px}
+.priv input{margin-top:3px}
+.hp{position:absolute;left:-5000px}
+button{margin-top:20px;width:100%;background:#141210;color:#fff;border:0;border-radius:10px;padding:15px;font-size:17px;font-weight:bold;cursor:pointer}
+button[disabled]{opacity:.6}
+.err{color:#b3261e;font-size:14px;margin-top:10px;display:none}
+.ok{display:none;text-align:center}
+.ok h2{margin:0 0 8px}
+</style></head><body><div class="wrap">
+<p class="eyebrow">Trabaja con Obras Integrales Canatub</p>
+<h1 id="titulo">Apúntate</h1>
+<div id="chips"></div>
+<a class="ver" id="ver" href="https://canatub-empleo.github.io/" style="display:none">Ver la oferta completa</a>
+<div class="aviso" id="cerrada">Esta oferta ya está cerrada. Si quieres, déjanos tus datos igualmente y te tendremos en cuenta para próximas obras.</div>
+<form id="f" novalidate>
+<label for="nombre">Nombre y apellidos</label><input type="text" id="nombre" name="nombre" required autocomplete="name">
+<label for="telefono">Teléfono</label><input type="tel" id="telefono" name="telefono" required placeholder="600 000 000" autocomplete="tel">
+<label for="email">Email <span class="opt">(opcional)</span></label><input type="email" id="email" name="email" autocomplete="email">
+<label for="poblacion">Población donde vives</label><input type="text" id="poblacion" name="poblacion" required>
+<label for="experiencia">Experiencia en el oficio</label>
+<select id="experiencia" name="experiencia" required><option value="">Elige una opción</option><option>Sin experiencia</option><option>Menos de 1 año</option><option>De 1 a 3 años</option><option>Más de 3 años</option></select>
+<label>¿Tienes carnet de conducir?</label>
+<div class="radios"><label><input type="radio" name="carnet" value="Sí" required> Sí</label><label><input type="radio" name="carnet" value="No"> No</label></div>
+<label for="comentario">Cuéntanos tu experiencia <span class="opt">(opcional)</span></label><textarea id="comentario" name="comentario"></textarea>
+<label for="cv">Currículum <span class="opt">(opcional, PDF, foto o Word)</span></label><input type="file" id="cv" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx">
+<input class="hp" type="text" name="web" tabindex="-1" autocomplete="off" aria-hidden="true">
+<label class="priv"><input type="checkbox" id="privacidad" required> Acepto que Obras Integrales Canatub S.L. use mis datos solo para este proceso de selección.</label>
+<button type="submit" id="enviar">Enviar candidatura</button>
+<p class="err" id="err"></p>
+</form>
+<div class="ok" id="ok"><h2>¡Gracias!</h2><p>Hemos recibido tu candidatura. Si encajas, te llamaremos pronto.</p></div>
+</div>
+<script>
+(function(){
+var API='https://n8n.nextlogia.cloud/webhook/';
+var p=new URLSearchParams(location.search);
+var oferta=(p.get('oferta')||'').replace(/[^0-9A-Za-z_-]/g,'').slice(0,40);
+var origen=(p.get('origen')||'').replace(/[^0-9A-Za-z_-]/g,'').slice(0,40);
+var h1=document.getElementById('titulo');
+function chip(t){var s=document.createElement('span');s.className='chip';s.textContent=t;document.getElementById('chips').appendChild(s);}
+if(!oferta){h1.textContent='Déjanos tus datos';}
+else{
+ fetch(API+'canatub-oferta?oferta='+encodeURIComponent(oferta)).then(function(r){return r.json();}).then(function(d){
+  if(d&&d.titulo){h1.textContent=d.titulo;document.title=d.titulo+' - Apúntate - Obras Integrales Canatub';if(d.zona)chip(d.zona);
+   if(d.url&&/^https:\/\//.test(d.url)){var v=document.getElementById('ver');v.href=d.url;v.style.display='inline';}
+   if(!d.activa)document.getElementById('cerrada').style.display='block';}
+  else{h1.textContent='Déjanos tus datos';}
+ }).catch(function(){h1.textContent='Déjanos tus datos';});
+}
+var f=document.getElementById('f'),err=document.getElementById('err'),btn=document.getElementById('enviar');
+function fail(m){err.textContent=m;err.style.display='block';}
+f.addEventListener('submit',function(e){
+ e.preventDefault();err.style.display='none';
+ if(!f.checkValidity()){f.reportValidity();return;}
+ var file=document.getElementById('cv').files[0];
+ if(file&&file.size>10*1024*1024){fail('El currículum pesa demasiado (máximo 10 MB).');return;}
+ var fd=new FormData();
+ ['nombre','telefono','email','poblacion','experiencia','comentario','web'].forEach(function(k){fd.append(k,f.elements[k].value.trim());});
+ fd.append('carnet',(f.querySelector('input[name=carnet]:checked')||{}).value||'');
+ fd.append('oferta',oferta);fd.append('origen',origen);fd.append('privacidad','Aceptada');
+ if(file)fd.append('cv',file,file.name);
+ btn.disabled=true;btn.textContent='Enviando...';
+ fetch(API+'canatub-candidatura',{method:'POST',body:fd}).then(function(r){
+  if(!r.ok)throw new Error();f.style.display='none';document.getElementById('ok').style.display='block';window.scrollTo(0,0);
+ }).catch(function(){btn.disabled=false;btn.textContent='Enviar candidatura';fail('No se ha podido enviar. Revisa tu conexión e inténtalo otra vez.');});
+});
+})();
+</script>
+</body></html>
